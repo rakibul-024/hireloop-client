@@ -1,9 +1,9 @@
-import NavbarPage from "@/components/NavberPage";
+import HeroSection from "@/components/hero-section";
 
 export default function Page() {
   return (
-    <div className="flex min-h-svh p-6">
-      <NavbarPage />
-    </div>
-  )
+    <main className="w-full">
+      <HeroSection />
+    </main>
+  );
 }
