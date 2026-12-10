@@ -47,7 +47,9 @@ function ThemeHotkey() {
         return
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      // Some events (extension/IME injected keydowns) carry no `key` value.
+      // Guard so the hotkey can never throw and crash the dev overlay.
+      if (typeof event.key !== "string" || event.key.toLowerCase() !== "d") {
         return
       }
 
