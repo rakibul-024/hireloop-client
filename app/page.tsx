@@ -1,6 +1,7 @@
 import HeroSection from "@/components/hero-section"
 import { WhyHireLoop } from "@/components/why-hireloop"
 import { HowItWorks } from "@/components/how-it-works"
+import { TrustedBy } from "@/components/trusted-by"
 
 export default function Page() {
   return (
@@ -8,6 +9,7 @@ export default function Page() {
       <HeroSection />
       <WhyHireLoop />
       <HowItWorks />
+      <TrustedBy />
     </main>
   )
 }
