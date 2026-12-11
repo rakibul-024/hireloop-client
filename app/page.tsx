@@ -4,6 +4,7 @@ import { HowItWorks } from "@/components/how-it-works"
 import { TrustedBy } from "@/components/trusted-by"
 import { Reviews } from "@/components/reviews"
 import { Faq } from "@/components/faq"
+import { CtaSection } from "@/components/cta-section"
 
 export default function Page() {
   return (
@@ -14,6 +15,7 @@ export default function Page() {
       <TrustedBy />
       <Reviews />
       <Faq />
+      <CtaSection />
     </main>
   )
 }
