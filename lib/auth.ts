@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+import { SIGN_UP_ROLES } from "./roles";
 
 // Read the Atlas connection string from .env (the old hardcoded localhost
 // URI never connected to anything on this machine).
@@ -18,6 +20,32 @@ if (process.env.NODE_ENV !== "production") {
 
 const db = client.db("hireloopDB");
 
+/**
+ * Role picker for sign-up. Only `job-seeker` / `recruiter` can be sent by a
+ * client — `admin` is rejected here so nobody can self-promote by posting
+ * `{ role: "admin" }` to `/sign-up/email`. Admin accounts must be created
+ * directly in MongoDB (or promoted later with `input: false`-style flows).
+ */
+const signUpRoleValidator: StandardSchemaV1 = {
+  "~standard": {
+    version: 1,
+    vendor: "hireloop",
+    validate: (value: unknown): StandardSchemaV1.Result<unknown> => {
+      if (typeof value === "string" && (SIGN_UP_ROLES as readonly string[]).includes(value)) {
+        return { value };
+      }
+      return {
+        issues: [
+          {
+            message: `role must be one of: ${SIGN_UP_ROLES.join(", ")}`,
+            path: ["role"],
+          },
+        ],
+      };
+    },
+  },
+};
+
 export const auth = betterAuth({
   baseURL: BASE_URL,
   secret: process.env.BETTER_AUTH_SECRET,
@@ -28,6 +56,21 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
+  },
+
+  // Role-based accounts: every user gets a `role` column on the `user` model.
+  // `input: true` lets the sign-up form send it; social sign-ups (Google /
+  // GitHub) don't send one, so they fall back to `defaultValue`.
+  user: {
+    additionalFields: {
+      role: {
+        type: ["job-seeker", "recruiter", "admin"],
+        required: true,
+        input: true,
+        defaultValue: "job-seeker",
+        validator: { input: signUpRoleValidator },
+      },
+    },
   },
 
   socialProviders: {

@@ -3,13 +3,30 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2, Mail, Lock, User, ArrowRight, CheckCircle2 } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  Mail,
+  Lock,
+  User,
+  ArrowRight,
+  CheckCircle2,
+  Briefcase,
+  Building2,
+} from "lucide-react";
 import { GoogleIcon, GithubIcon } from "./social-icons";
 import { authClient } from "@/lib/auth-client";
+import { ROLE_BLURBS, ROLE_LABELS, SIGN_UP_ROLES, type SignUpRole } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 type Mode = "sign-in" | "sign-up";
 type Provider = "google" | "github";
+
+const ROLE_ICONS: Record<SignUpRole, typeof Briefcase> = {
+  "job-seeker": Briefcase,
+  recruiter: Building2,
+};
 
 const inputClass =
   "h-11 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-violet-500/60 focus:bg-white/[0.05] focus:ring-2 focus:ring-violet-500/20";
@@ -105,6 +122,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [role, setRole] = React.useState<SignUpRole>("job-seeker");
   const [showPassword, setShowPassword] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [status, setStatus] = React.useState<
@@ -168,6 +186,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             name: fullName.trim(),
             email: email.trim(),
             password,
+            role,
           })
         : await authClient.signIn.email({
             email: email.trim(),
@@ -274,6 +293,59 @@ export function AuthForm({ mode }: { mode: Mode }) {
               onChange={setFullName}
               icon={User}
             />
+          ) : null}
+
+          {isSignUp ? (
+            <div>
+              <span id="role-label" className={labelClass}>
+                I am a…
+              </span>
+              <div
+                role="radiogroup"
+                aria-labelledby="role-label"
+                className="grid grid-cols-2 gap-2.5"
+              >
+                {SIGN_UP_ROLES.map((option) => {
+                  const Icon = ROLE_ICONS[option];
+                  const selected = role === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setRole(option)}
+                      className={cn(
+                        "rounded-lg border px-3 py-3 text-left transition",
+                        selected
+                          ? "border-violet-500/70 bg-violet-500/10 shadow-[0_0_20px_-8px_rgba(139,92,246,0.7)]"
+                          : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]",
+                      )}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Icon
+                          className={cn(
+                            "size-4",
+                            selected ? "text-violet-400" : "text-zinc-500",
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            "text-sm font-medium",
+                            selected ? "text-white" : "text-zinc-300",
+                          )}
+                        >
+                          {ROLE_LABELS[option]}
+                        </span>
+                      </span>
+                      <span className="mt-1 block text-xs leading-snug text-zinc-500">
+                        {ROLE_BLURBS[option]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ) : null}
 
           <Field
@@ -399,6 +471,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
             <CheckCircle2 className="size-4 shrink-0" />
             <span className="truncate">
               Signed in as <span className="font-medium">{session.user.email}</span>
+              {session.user.role ? (
+                <span className="ml-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-300">
+                  {ROLE_LABELS[session.user.role] ?? session.user.role}
+                </span>
+              ) : null}
             </span>
           </span>
           <button
